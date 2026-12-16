@@ -1,8 +1,9 @@
-import timeit
 from collections import defaultdict
 from numbers import Integral
 
 point = tuple[int, int]
+
+unique_rotations = 0, 90, 180, 270
 
 
 def parse_string_to_grid(s: str) -> tuple[set[point], point]:
@@ -31,14 +32,19 @@ def has_square_been_counted(
     return False
 
 
-def within_bounds(value: int, value_max: int):
+def value_within_bounds(value: int, value_max: int):
     return 0 <= value < value_max
+
+
+def coordinates_with_bounds(p: point, p_max: point):
+    (x, y), (x_max, y_max) = p, p_max
+    return value_within_bounds(x, x_max) and value_within_bounds(y, y_max)
 
 
 def can_add_square(p: point, dimension: int, grid: set[point], grid_size: point):
     x, y = p
     x_max, y_max = grid_size
-    if not within_bounds(x + dimension, x_max) or not within_bounds(
+    if not value_within_bounds(x + dimension, x_max) or not value_within_bounds(
         y + dimension, y_max
     ):
         return False
@@ -72,21 +78,50 @@ def part1():
     return count_squares(get_input().strip())
 
 
+def print_grid(grid: set[point], grid_size) -> str:
+    x_max, y_max = grid_size
+    return "\n".join(
+        "".join("#" if (x, y) in grid else "." for y in range(y_max))
+        for x in range(x_max)
+    )
+
+def variants_through_point(pr: int, pc: int, dim: int, grid: set[point]):
+    result = []
+    for dr in range(-dim, dim + 1):
+        dc = dim - abs(dr)
+        for dc in {dc, -dc}:
+            corners = [
+                (pr, pc),
+                (pr + dr, pc + dc),
+                (pr + dr + dc, pc + dc - dr),
+                (pr + dc, pc - dr),
+            ]
+            if all(p in grid for p in corners):
+                result.append(frozenset(corners))
+    return result
+
+
+def count_squares_with_rotation(s: str):
+    grid, grid_size = parse_string_to_grid(s)
+    x_max, y_max = grid_size
+    assert (
+        isinstance(x_max, Integral) and isinstance(x_max, Integral) and x_max == y_max
+    )
+    square_counts: defaultdict[int, set[frozenset[point]]] = defaultdict(set)
+
+    for x, y in grid:
+        for dim in range(1, max(y_max, x_max)):
+            v_through = variants_through_point(x, y, dim, grid)
+            for variant in v_through:
+                if variant in square_counts[dim]:
+                    continue
+                square_counts[dim].add(variant)
+    return sum(map(len, square_counts.values()))
+
+
+def part2():
+    return count_squares_with_rotation(get_input().strip())
+
+
 if __name__ == "__main__":
-    # g = parse_string_to_grid(input_raw.strip())
-    # print(g)
-    # # print(can_add_square((1, 1), 3, g, (5, 5)))
-    # result = count_squares(input_raw.strip())
-    # print(result)
-    # result = count_squares(input_raw.strip())
-    result = count_squares(get_input().strip())
-    print(result)
-
-    elapsed = timeit.timeit(part1, number=100)
-    print(f"Average time: {elapsed / 10000:.6f}s")
-
-
-    """361
-Average time: 0.001217s
-
-Process finished with exit code 0"""
+    print(part2())
