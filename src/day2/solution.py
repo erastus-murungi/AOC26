@@ -37,14 +37,15 @@ def part_2() -> int:
     total_distance, source = 0, "r"
     waypoints_heap = heapify_max_distance_as_key(waypoints, source)
     for _ in repeat(None, len(waypoints)):
-        distance, next_source = heappop_max(waypoints_heap)
+        distance, destination = heappop_max(waypoints_heap)
         total_distance += distance
-        if source == next_source:
+        if source == destination:
             continue
+        # recompute distance from new source to every destination
         waypoints_heap = heapify_max_distance_as_key(
-            list(map(itemgetter(1), waypoints_heap)), next_source
+            list(map(itemgetter(1), waypoints_heap)), destination
         )
-        source = next_source
+        source = destination
     return total_distance
 
 
