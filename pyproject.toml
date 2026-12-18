@@ -1,5 +1,5 @@
 [project]
-name = "pythonproject"
+name = "AOC26"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -11,8 +11,8 @@ dependencies = [
     "black>=26.12.0",
 ]
 
-[project.scripts]
-pythonproject = "pythonproject:main"
+[tool.uv]
+package = false
 
 [build-system]
 requires = ["uv_build>=0.13.15,<0.14.0"]
